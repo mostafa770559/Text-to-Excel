@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>محول النص إلى Excel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-color: #121212;
+      --text-color: #e0e0e0;
+      --input-bg: #1f1f1f;
+      --input-border: #333;
+      --primary: #00bcd4;
+      --primary-hover: #0097a7;
+      --card-bg: #1c1c1c;
+      --footer-bg: #101010;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 30px auto;
+      padding: 20px;
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.4);
+    }
+
+    h2 {
+      text-align: center;
+      color: var(--primary);
+      margin-bottom: 20px;
+      font-size: 1.8rem;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: bold;
+    }
+
+    textarea, input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      font-size: 1rem;
+      background-color: var(--input-bg);
+      color: var(--text-color);
+    }
+
+    textarea::placeholder, input::placeholder {
+      color: #888;
+    }
+
+    button {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      width: 100%;
+      font-size: 1.1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: var(--primary-hover);
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px 10px;
+      background-color: var(--footer-bg);
+      font-size: 14px;
+      border-top: 1px solid #222;
+      color: #aaa;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        margin: 10px;
+        padding: 15px;
+      }
+
+      textarea {
+        height: 200px;
+      }
+
+      h2 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h2>تحويل نص إلى ملف Excel</h2>
+
+    <label for="textInput">أدخل النص:</label>
+    <textarea style="max-width: 100%;" id="textInput" rows="10" placeholder="مثال: بانادول / 45 أو بانادول . 45"></textarea>
+
+    <label for="fileName">اسم الملف:</label>
+    <input id="fileName" type="text" value="الأدوية مع الأسعار">
+
+    <button onclick="generateExcel()">إنشاء وتحميل Excel</button>
+  </div>
+
+  <footer>
+    &copy; <span id="year"></span> جميع الحقوق محفوظة لـ <strong>مصطفى</strong>.
+  </footer>
+
+  <script>
+    function generateExcel() {
+      const text = document.getElementById('textInput').value;
+      const fileNameInput = document.getElementById('fileName').value.trim();
+      const fileName = fileNameInput !== "" ? fileNameInput : "الأدوية مع الأسعار";
+      const rows = text.trim().split('\n');
+      const data = [["الاسم", "السعر"]];
+
+      const separators = /[\/\-_,."']/;
+
+      rows.forEach(line => {
+        const parts = line.split(separators).map(p => p.trim()).filter(Boolean);
+        if (parts.length >= 2) data.push([parts[0], parts[1]]);
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+      XLSX.writeFile(wb, fileName + ".xlsx");
+    }
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+
+</body>
+</html>
